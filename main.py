@@ -16,6 +16,8 @@ HOOK = (
     "bounty is open now."
 )
 
+OUTPUT_PATH = "/output/entry.txt"
+
 
 def main() -> None:
     # Gate check: the bounty only accepts one line of 1-160 chars,
@@ -25,8 +27,13 @@ def main() -> None:
     assert "\n" not in text, "hook must be a single line"
     assert "http" not in text and "://" not in text, "no links allowed"
     os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write(HOOK + "\n")
+    # Post-write verification: read the file back and fail loudly
+    # if what landed on disk differs from what was intended.
+    with open(OUTPUT_PATH, "r", encoding="utf-8") as f:
+        written = f.read()
+    assert written == HOOK + "\n", "written file differs from HOOK"
 
 
 if __name__ == "__main__":
